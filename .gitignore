@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.py[cod]
+
+# Generated screen captures and image crops
+/screenshot/*
+/splits/*
