@@ -9,6 +9,7 @@ from pathlib import Path
 
 from src import defines
 from src.click import click_at
+from src.paths import APP_DIR, FROZEN, configure_tesseract
 from src.screen import find_target
 
 DEFAULT_CONFIG = """# Configurazione per Skip-Add Tool
@@ -76,7 +77,7 @@ def _positive(config: configparser.ConfigParser, key: str, fallback: float) -> f
     return value
 
 
-def load_config(config_file: str) -> dict:
+def load_config(config_file: str | Path) -> dict:
     """Carica la configurazione, creando il file predefinito se manca."""
     config_path = Path(config_file)
     if not config_path.exists():
@@ -117,8 +118,9 @@ def load_config(config_file: str) -> dict:
 def main() -> None:
     """Ciclo principale: cerca il pulsante a intervalli regolari e lo clicca."""
     args = parse_args()
+    configure_tesseract()
     try:
-        config = load_config(args.config)
+        config = load_config(APP_DIR / args.config)
 
         cli_regions = [size for size in defines.SPLIT_REGIONS if getattr(args, size)]
         if cli_regions:
@@ -126,7 +128,7 @@ def main() -> None:
         if args.strings:
             config["targets"] = args.strings
 
-        output_path = Path(args.output)
+        output_path = APP_DIR / args.output
         print(
             f"Esecuzione avviata. Cerco {config['targets']} "
             f"nelle aree {config['regions']} ogni {config['interval_seconds']:g} s."
@@ -166,6 +168,9 @@ def main() -> None:
         print("\nProgramma terminato.")
     except (configparser.Error, OSError, ValueError, RuntimeError) as error:
         print(f"Errore durante l'esecuzione: {error}")
+        if FROZEN:
+            # Avviato con doppio clic: lascia leggere l'errore prima che la finestra si chiuda.
+            input("Premi INVIO per chiudere...")
         raise SystemExit(1) from error
 
 

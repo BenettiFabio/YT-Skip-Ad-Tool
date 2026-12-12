@@ -9,3 +9,7 @@ __pycache__/
 
 # Runtime log
 output.txt
+
+# Build output
+/build/
+/dist/

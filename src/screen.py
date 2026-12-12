@@ -2,13 +2,13 @@
 
 import re
 from dataclasses import dataclass
-from pathlib import Path
 
 import mss
 import pytesseract
 from PIL import Image, ImageOps
 
 from src import defines
+from src.paths import APP_DIR
 
 
 @dataclass
@@ -103,7 +103,7 @@ def find_target(
 ) -> Match | None:
     """Cattura lo schermo e cerca i target nelle aree indicate."""
     if debug:
-        Path(defines.DEBUG_DIR).mkdir(parents=True, exist_ok=True)
+        (APP_DIR / defines.DEBUG_DIR).mkdir(parents=True, exist_ok=True)
 
     for index, monitor, screenshot in capture_monitors(monitor_indexes):
         width, height = screenshot.size
@@ -117,7 +117,7 @@ def find_target(
             )
             prepared = _prepare_for_ocr(screenshot.crop(box))
             if debug:
-                prepared.save(Path(defines.DEBUG_DIR) / f"monitor{index}_{region}.png")
+                prepared.save((APP_DIR / defines.DEBUG_DIR) / f"monitor{index}_{region}.png")
 
             found = _find_in_crop(prepared, targets)
             if found is None:

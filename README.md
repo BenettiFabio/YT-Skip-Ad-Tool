@@ -7,7 +7,35 @@ con l'OCR (Tesseract) e, quando trova un pulsante come **"Salta"** o
 Il clic avviene sul punto esatto in cui è stato riconosciuto il testo, quindi
 non servono coordinate fisse e funziona su più monitor.
 
-## Requisiti
+## Uso rapido con l'eseguibile
+
+Se hai già `SkipAddTool.exe` non serve installare niente, nemmeno Python o
+Tesseract: sono inclusi nell'eseguibile.
+
+1. Copia `SkipAddTool.exe` in una cartella qualsiasi.
+2. Avvialo con doppio clic, oppure da terminale per usare le opzioni
+   (es. `SkipAddTool.exe --dry-run --debug`).
+3. Al primo avvio crea `config.ini` nella stessa cartella: modificalo e riavvia.
+   Anche `output.txt` e la cartella `splits/` vengono creati lì.
+
+> Al primo avvio Windows SmartScreen può mostrare "PC protetto da Windows",
+> perché l'eseguibile non è firmato: clicca *Ulteriori informazioni* →
+> *Esegui comunque*. L'avvio richiede qualche secondo, perché l'exe si
+> scompatta in una cartella temporanea.
+
+### Creare l'eseguibile
+
+Su un PC con il progetto clonato e Tesseract installato (vedi sotto):
+
+```bash
+pip install -r requirements-dev.txt
+python build.py
+```
+
+Il risultato è `dist\SkipAddTool.exe` (circa 90 MB). Se Tesseract non è nel
+percorso standard: `python build.py --tesseract-dir "D:\Tesseract-OCR"`.
+
+## Requisiti (per usarlo da sorgente)
 
 - **Windows** (testato su Windows 11)
 - **Python 3.10+**
@@ -139,6 +167,8 @@ main.py            avvio, configurazione e ciclo principale
 src/screen.py      cattura dello schermo e ricerca del testo con l'OCR
 src/click.py       clic e ripristino della posizione del mouse
 src/defines.py     aree dello schermo e parametri OCR
+src/paths.py       percorsi e Tesseract (sorgente o eseguibile)
+build.py           crea l'eseguibile con PyInstaller
 config.ini         configurazione utente
 ```
 
