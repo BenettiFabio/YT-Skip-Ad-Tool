@@ -1,34 +1,24 @@
-WAIT_TIME = 2
+"""Costanti e valori predefiniti di Skip-Add Tool."""
 
-SCREENSHOT_DIR = "screenshot"
-SCREENSHOT_NAME = "screenshot.png"
-SPLITS_DIR = "splits"
-SPLIT_NAME_S = "small.png"  # porzione di schermo del video in modalitá small
-SPLIT_NAME_M = "medium.png"  # porzione di schermo in modalitá landscape
-SPLIT_NAME_L = "large.png"  # porzione di schermo in modalitá fullscreen
+# Cartella dove salvare i ritagli quando si usa --debug (utile per calibrare).
+DEBUG_DIR = "splits"
 
-LIST_NAMES = [
-    SPLIT_NAME_S,
-    SPLIT_NAME_M,
-    SPLIT_NAME_L,
-]
-
-# Coordinate relative: (left, top, right, bottom)
-# Valori dimostrativi da calibrare sul layout YouTube.
+# Aree in cui può comparire il pulsante, in coordinate relative al monitor:
+# (left, top, right, bottom). Il clic avviene sul testo trovato, quindi le
+# aree servono solo a limitare la zona letta dall'OCR.
 SPLIT_REGIONS = {
-    SPLIT_NAME_S: (0.60, 0.70, 0.75, 0.80),
-    SPLIT_NAME_M: (0.85, 0.75, 1.00, 0.85),
-    SPLIT_NAME_L: (0.85, 0.90, 1.00, 1.00),
+    "small": (0.60, 0.70, 0.75, 0.80),  # finestra normale
+    "medium": (0.85, 0.75, 1.00, 0.85),  # modalità teatro
+    "large": (0.85, 0.90, 1.00, 1.00),  # schermo intero
 }
 
-TARGET_STRINGS = [
-    "Salta",
-    "Ignora sondaggio",
-]
+DEFAULT_TARGET_STRINGS = ["Salta", "Ignora sondaggio"]
 
-# Coordinate assolute sullo schermo: (x, y)
-CLICK_POSITIONS = {
-    SPLIT_NAME_S: (1300, 7900),  # Modalità piccola
-    SPLIT_NAME_M: (1830, 8345),  # Modalità teatro
-    SPLIT_NAME_L: (1830, 10375),  # Schermo intero
-}
+DEFAULT_INTERVAL_SECONDS = 2.0
+DEFAULT_COOLDOWN_SECONDS = 5.0
+
+# Preparazione dell'immagine per l'OCR.
+OCR_LANG = "ita"
+OCR_SCALE = 3  # ingrandimento dei ritagli prima dell'OCR
+OCR_CONFIG = "--psm 11"  # testo sparso: adatto a pulsanti isolati
+OCR_MIN_CONFIDENCE = 40

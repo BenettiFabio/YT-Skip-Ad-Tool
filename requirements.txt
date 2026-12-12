@@ -1,0 +1,4 @@
+mss>=10.2
+pillow>=12
+pyautogui>=0.9.54
+pytesseract>=0.3.13

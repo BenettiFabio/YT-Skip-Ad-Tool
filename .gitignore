@@ -1,7 +1,11 @@
 .venv/
 __pycache__/
 *.py[cod]
+.vscode/
 
 # Generated screen captures and image crops
 /screenshot/*
 /splits/*
+
+# Runtime log
+output.txt

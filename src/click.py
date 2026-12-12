@@ -1,17 +1,11 @@
+"""Clic sullo schermo."""
+
 import pyautogui
-from src import defines
 
 
-def mouseact(filename: str) -> None:
-    """Clicca nella posizione associata al file."""
-
-    position = defines.CLICK_POSITIONS.get(filename)
-
-    if position is None:
-        print(f"[ERRORE] Nessuna posizione definita per {filename}")
-        return
-
-    x, y = position
-
-    print(f"[CLICK] File: {filename}, coordinate: ({x}, {y})")
+def click_at(x: int, y: int, restore_position: bool = True) -> None:
+    """Clicca in (x, y) e, se richiesto, riporta il mouse dov'era."""
+    previous = pyautogui.position()
     pyautogui.click(x, y)
+    if restore_position:
+        pyautogui.moveTo(previous.x, previous.y)

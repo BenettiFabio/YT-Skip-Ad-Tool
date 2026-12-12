@@ -1,5 +1,5 @@
-import pyautogui
 import mss
+import pyautogui
 
 
 def main() -> None:
