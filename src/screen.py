@@ -8,6 +8,7 @@ import pytesseract
 from PIL import Image, ImageOps
 
 from src import defines
+from src.monitors import Monitor
 from src.paths import APP_DIR
 
 
@@ -25,24 +26,6 @@ class Match:
 def _tokens(text: str) -> list[str]:
     """Normalizza un testo in parole minuscole senza punteggiatura."""
     return re.findall(r"\w+", text.casefold())
-
-
-def capture_monitors(monitor_indexes: list[int] | None) -> list[tuple[int, dict, Image.Image]]:
-    """Cattura i monitor richiesti (tutti se None). Restituisce (indice, geometria, immagine)."""
-    captures = []
-    with mss.MSS() as sct:
-        available = range(1, len(sct.monitors))
-        indexes = monitor_indexes or list(available)
-        for index in indexes:
-            if index not in available:
-                raise ValueError(
-                    f"Monitor {index} non esistente (disponibili: {list(available)})."
-                )
-            monitor = sct.monitors[index]
-            shot = sct.grab(monitor)
-            image = Image.frombytes("RGB", shot.size, shot.rgb)
-            captures.append((index, monitor, image))
-    return captures
 
 
 def _prepare_for_ocr(crop: Image.Image) -> Image.Image:
@@ -96,16 +79,18 @@ def _find_in_crop(image: Image.Image, targets: list[str]) -> tuple[str, int, int
 
 
 def find_target(
+    sct: mss.base.MSSBase,
+    plan: list[tuple[Monitor, list[str]]],
     targets: list[str],
-    regions: list[str],
-    monitor_indexes: list[int] | None = None,
     debug: bool = False,
 ) -> Match | None:
-    """Cattura lo schermo e cerca i target nelle aree indicate."""
+    """Cattura i monitor del piano e cerca i target nelle aree indicate per ognuno."""
     if debug:
         (APP_DIR / defines.DEBUG_DIR).mkdir(parents=True, exist_ok=True)
 
-    for index, monitor, screenshot in capture_monitors(monitor_indexes):
+    for monitor, regions in plan:
+        shot = sct.grab(monitor.geometry)
+        screenshot = Image.frombytes("RGB", shot.size, shot.rgb)
         width, height = screenshot.size
         for region in regions:
             left, top, right, bottom = defines.SPLIT_REGIONS[region]
@@ -117,7 +102,9 @@ def find_target(
             )
             prepared = _prepare_for_ocr(screenshot.crop(box))
             if debug:
-                prepared.save((APP_DIR / defines.DEBUG_DIR) / f"monitor{index}_{region}.png")
+                prepared.save(
+                    (APP_DIR / defines.DEBUG_DIR) / f"monitor{monitor.index}_{region}.png"
+                )
 
             found = _find_in_crop(prepared, targets)
             if found is None:
@@ -125,7 +112,7 @@ def find_target(
 
             target, cx, cy = found
             # Da pixel del ritaglio ingrandito a coordinate assolute del desktop.
-            x = monitor["left"] + box[0] + cx // defines.OCR_SCALE
-            y = monitor["top"] + box[1] + cy // defines.OCR_SCALE
-            return Match(target=target, region=region, monitor=index, x=x, y=y)
+            x = monitor.left + box[0] + cx // defines.OCR_SCALE
+            y = monitor.top + box[1] + cy // defines.OCR_SCALE
+            return Match(target=target, region=region, monitor=monitor.index, x=x, y=y)
     return None
